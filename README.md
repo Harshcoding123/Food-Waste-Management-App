@@ -6,7 +6,9 @@ A beginner-friendly Spring Boot MVP that connects food donors with NGOs. It uses
 
 - Java 17 or newer
 - Maven 3.6+
-- MySQL 8+ running on `localhost:3306`
+- Java 17 or newer
+- Maven 3.6+
+- MySQL 8+ only when using the optional MySQL configuration
 
 ## Project layout
 
