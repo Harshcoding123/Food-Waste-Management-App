@@ -3,6 +3,7 @@ package com.foodwaste.service;
 import com.foodwaste.dto.*;
 import com.foodwaste.entity.*;
 import com.foodwaste.exception.ConflictException;
+import com.foodwaste.exception.ForbiddenException;
 import com.foodwaste.exception.InvalidRequestException;
 import com.foodwaste.exception.NotFoundException;
 import com.foodwaste.repository.CollectionRequestRepository;
@@ -35,9 +36,9 @@ public class DonationService {
     }
 
     @Transactional
-    public DonationResponse postDonation(DonationRequest request) {
-        Donor donor = donorRepository.findById(request.donorId())
-                .orElseThrow(() -> new NotFoundException("Donor " + request.donorId() + " was not found"));
+    public DonationResponse postDonation(DonationRequest request, Long donorId) {
+        Donor donor = donorRepository.findById(donorId)
+                .orElseThrow(() -> new NotFoundException("Donor " + donorId + " was not found"));
 
         Donation donation = new Donation();
         donation.setDonor(donor);
@@ -57,6 +58,24 @@ public class DonationService {
                 .stream()
                 .map(DonationResponse::from)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<DonationResponse> findDonorDonations(Long donorId) {
+        return donationRepository.findByDonor_IdOrderByCreatedAtDesc(donorId)
+                .stream().map(DonationResponse::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<CollectionRequestResponse> findIncomingRequests(Long donorId) {
+        return collectionRequestRepository.findByDonation_Donor_IdOrderByRequestedAtDesc(donorId)
+                .stream().map(CollectionRequestResponse::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<CollectionRequestResponse> findNgoRequests(Long ngoId) {
+        return collectionRequestRepository.findByNgo_IdOrderByRequestedAtDesc(ngoId)
+                .stream().map(CollectionRequestResponse::from).toList();
     }
 
     @Transactional
@@ -84,7 +103,15 @@ public class DonationService {
 
     @Transactional
     public DonationResponse updateStatus(Long donationId, String requestedStatus) {
+        return updateStatus(donationId, requestedStatus, null);
+    }
+
+    @Transactional
+    public DonationResponse updateStatus(Long donationId, String requestedStatus, Long donorId) {
         Donation donation = findDonation(donationId);
+        if (donorId != null && !donation.getDonor().getId().equals(donorId)) {
+            throw new ForbiddenException("You can only manage your own donations");
+        }
         String normalizedStatus = requestedStatus.trim().toUpperCase(Locale.ROOT);
 
         if ("REJECTED".equals(normalizedStatus)) {
@@ -110,6 +137,31 @@ public class DonationService {
                 donationRepository.sumAllQuantities(),
                 donationRepository.countByStatus(DonationStatus.COLLECTED),
                 donationRepository.sumQuantitiesByStatus(DonationStatus.COLLECTED)
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public DonationStatistics getDonorStatistics(Long donorId) {
+        return new DonationStatistics(
+                donationRepository.countByDonor_Id(donorId),
+                donationRepository.sumQuantitiesByDonor(donorId),
+                donationRepository.countByDonor_IdAndStatus(donorId, DonationStatus.COLLECTED),
+                donationRepository.sumQuantitiesByDonorAndStatus(donorId, DonationStatus.COLLECTED)
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public DonationStatistics getNgoStatistics(Long ngoId) {
+        List<CollectionRequest> requests = collectionRequestRepository
+                .findByNgo_IdOrderByRequestedAtDesc(ngoId);
+        List<CollectionRequest> collected = requests.stream()
+                .filter(request -> request.getRequestStatus() == RequestStatus.COLLECTED)
+                .toList();
+        return new DonationStatistics(
+                requests.size(),
+                requests.stream().mapToDouble(request -> request.getDonation().getQuantityKg()).sum(),
+                collected.size(),
+                collected.stream().mapToDouble(request -> request.getDonation().getQuantityKg()).sum()
         );
     }
 
@@ -144,6 +196,9 @@ public class DonationService {
             if (donation.getStatus() != DonationStatus.ACCEPTED) {
                 throw new ConflictException("Only an accepted donation can be marked collected");
             }
+            CollectionRequest request = findRequest(donation, RequestStatus.ACCEPTED);
+            request.setRequestStatus(RequestStatus.COLLECTED);
+            collectionRequestRepository.save(request);
             donation.setStatus(nextStatus);
             return;
         }

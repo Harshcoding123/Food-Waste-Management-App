@@ -1,23 +1,41 @@
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    name VARCHAR(150) NOT NULL,
+    email VARCHAR(180) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    user_role VARCHAR(20) NOT NULL,
+    phone VARCHAR(40) NOT NULL,
+    address VARCHAR(500) NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_users_email (email)
+);
+
 CREATE TABLE IF NOT EXISTS donors (
     id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id BIGINT NULL,
     name VARCHAR(150) NOT NULL,
     organization_type VARCHAR(30) NOT NULL,
     phone VARCHAR(40) NOT NULL,
     email VARCHAR(180) NOT NULL,
     address VARCHAR(500) NOT NULL,
     PRIMARY KEY (id),
-    UNIQUE KEY uk_donors_email (email)
+    UNIQUE KEY uk_donors_email (email),
+    UNIQUE KEY uk_donors_user_id (user_id),
+    CONSTRAINT fk_donors_user FOREIGN KEY (user_id) REFERENCES users (id)
 );
 
 CREATE TABLE IF NOT EXISTS ngos (
     id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id BIGINT NULL,
     name VARCHAR(150) NOT NULL,
     contact_person VARCHAR(150) NOT NULL,
     phone VARCHAR(40) NOT NULL,
     email VARCHAR(180) NOT NULL,
     address VARCHAR(500) NOT NULL,
     PRIMARY KEY (id),
-    UNIQUE KEY uk_ngos_email (email)
+    UNIQUE KEY uk_ngos_email (email),
+    UNIQUE KEY uk_ngos_user_id (user_id),
+    CONSTRAINT fk_ngos_user FOREIGN KEY (user_id) REFERENCES users (id)
 );
 
 CREATE TABLE IF NOT EXISTS donations (

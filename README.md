@@ -22,7 +22,7 @@ src/main/java/com/foodwaste/
 src/main/resources/
 ├── application.properties
 ├── schema.sql
-└── static/index.html
+└── static/           # Login/register and separate donor/NGO dashboards
 ```
 
 ## Run locally
@@ -48,7 +48,7 @@ src/main/resources/
    mvn spring-boot:run
    ```
 
-   `schema.sql` creates the tables and inserts demo data on startup. Hibernate validates the entity/table mappings. Open [http://localhost:8080](http://localhost:8080) for the visual demo. The sample donors and NGOs have IDs `1` and `2`.
+   `schema.sql` creates the original tables and inserts demo data on startup. Hibernate updates the schema to add the `users` table and profile links. Open [http://localhost:8080](http://localhost:8080) to register or log in. A donor/NGO registering with a seeded profile's email links to that profile.
 
 4. Build and run tests:
 
@@ -60,8 +60,9 @@ src/main/resources/
 
 - **Donor**: name, organization type (`RESTAURANT`, `HOSTEL`, `HOTEL`, `EVENT`), phone, email, address.
 - **NGO**: name, contact person, phone, email, address.
+- **User**: name, unique email, password, role (`DONOR` or `NGO`), phone, address. Demo passwords are stored as plain text to keep authentication easy to explain; this is not suitable for production.
 - **Donation**: donor, food details, quantity in kg, pickup location, expiry, status, and creation time. Donation statuses are `AVAILABLE`, `REQUESTED`, `ACCEPTED`, `COLLECTED`.
-- **CollectionRequest**: donation, NGO, request status (`PENDING`, `ACCEPTED`, `REJECTED`), and request time.
+- **CollectionRequest**: donation, NGO, request status (`PENDING`, `ACCEPTED`, `REJECTED`, `COLLECTED`), and request time.
 
 ## REST API
 
@@ -69,49 +70,50 @@ All endpoints are under `/api`. JSON request/response bodies use enum values in 
 
 | Method | Endpoint | Purpose | Success |
 |---|---|---|---|
-| `POST` | `/api/donors` | Register a donor | `201 Created` |
-| `POST` | `/api/ngos` | Register an NGO | `201 Created` |
-| `POST` | `/api/donations` | Post food (starts as `AVAILABLE`) | `201 Created` |
-| `GET` | `/api/donations/available` | List unexpired available food | `200 OK` |
-| `POST` | `/api/donations/{id}/request` | Request pickup for a donation | `201 Created` |
-| `PUT` | `/api/donations/{id}/status` | Accept, reject, or mark collected | `200 OK` |
-| `GET` | `/api/donations/statistics` | Get donation and collection totals | `200 OK` |
+| `POST` | `/api/auth/register` | Register a donor or NGO account and profile | `201 Created` |
+| `POST` | `/api/auth/login` | Sign in and start a session | `200 OK` |
+| `POST` | `/api/auth/logout` | End the current session | `204 No Content` |
+| `POST` | `/api/donations` | Donor posts food (starts as `AVAILABLE`) | `201 Created` |
+| `GET` | `/api/donations/available` | NGO lists unexpired available food | `200 OK` |
+| `POST` | `/api/donations/{id}/request` | NGO requests pickup for a donation | `201 Created` |
+| `PUT` | `/api/donations/{id}/status` | Donor accepts, rejects, or marks collected | `200 OK` |
+| `GET` | `/api/donations/statistics` | Get current user's donation/collection totals | `200 OK` |
+| `GET` | `/api/donations/mine` | Donor lists their own donations | `200 OK` |
+| `GET` | `/api/donations/requests/incoming` | Donor lists requests on their donations | `200 OK` |
+| `GET` | `/api/donations/requests/mine` | NGO tracks its own requests | `200 OK` |
 
-### Register a donor
+The API uses a simple server-side `HttpSession` cookie. The browser sends it automatically. For Postman, keep the cookie returned by login and send it with later requests. A missing/invalid login returns `401`; an authenticated user with the wrong role receives `403`.
 
-`POST /api/donors`
+### Register and log in
 
 ```json
 {
   "name": "Green Garden Cafe",
-  "organizationType": "RESTAURANT",
-  "phone": "555-0101",
   "email": "cafe@example.com",
+  "password": "demo-password",
+  "role": "DONOR",
+  "phone": "555-0101",
   "address": "12 Market Street"
 }
 ```
 
-### Register an NGO
-
-`POST /api/ngos`
+Use the same shape for an NGO by setting `"role": "NGO"`. Login accepts email and password:
 
 ```json
 {
-  "name": "Community Food Share",
-  "contactPerson": "Avery Patel",
-  "phone": "555-0201",
-  "email": "share@example.org",
-  "address": "20 Hope Avenue"
+  "email": "cafe@example.com",
+  "password": "demo-password"
 }
 ```
 
-### Post a donation
+The successful login response contains `id`, `name`, `email`, and `role`. The session cookie authenticates API requests; never pass a role or profile ID from the browser as authorization.
+
+### Post a donation (DONOR)
 
 `POST /api/donations` (expiry must be in the future)
 
 ```json
 {
-  "donorId": 1,
   "foodName": "Fresh vegetable curry",
   "foodType": "VEG",
   "quantityKg": 8.5,
@@ -124,15 +126,9 @@ Food type is `VEG` or `NON_VEG`. The response contains the assigned donation ID 
 
 ### View and request available food
 
-`GET /api/donations/available` returns an array; expired donations are excluded.
+`GET /api/donations/available` returns an array; expired donations are excluded. The browser's Available Food list refreshes every 15 seconds, so expired food disappears while the page is open. Expired donations remain stored for history and statistics.
 
-`POST /api/donations/1/request`
-
-```json
-{
-  "ngoId": 1
-}
-```
+`POST /api/donations/1/request` needs no request body. The NGO is taken from the signed-in session.
 
 This creates a `PENDING` collection request and changes the donation to `REQUESTED`. A donation can only have one active request at a time.
 
@@ -168,7 +164,7 @@ Reject a pending request:
 
 ### Statistics
 
-`GET /api/donations/statistics` returns the total number and weight of donations plus the number and weight of donations currently marked collected:
+`GET /api/donations/statistics` is scoped to the signed-in user: donors see their own donation totals; NGOs see their request and collection totals.
 
 ```json
 {
@@ -181,8 +177,8 @@ Reject a pending request:
 
 ### Errors
 
-Errors use a small JSON body such as `{"error":"Donation 99 was not found"}`. Invalid input returns `400`, missing records return `404`, and invalid workflow transitions or duplicate unique emails return `409`.
+Errors use a small JSON body such as `{"error":"Donation 99 was not found"}`. Invalid input returns `400`, missing records return `404`, unauthenticated requests return `401`, wrong-role requests return `403`, and invalid workflow transitions or duplicate unique emails return `409`.
 
 ## Demo interface
 
-The static page at `/` includes donor/NGO registration, donation posting, available food requests, request status controls, and a live statistics dashboard. Since this is an MVP without authentication, the status controls are intentionally open for demonstration.
+The static pages at `/`, `/donor-dashboard.html`, and `/ngo-dashboard.html` provide the login/register flow and role-specific dashboards. Dashboard routes redirect to login when the local user record is missing or has the wrong role; the API independently enforces session authorization. Available food refreshes every 15 seconds and when the NGO dashboard becomes visible, so expired donations disappear while the page is open.

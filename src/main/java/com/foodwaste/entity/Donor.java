@@ -25,6 +25,10 @@ public class Donor {
     @Column(nullable = false, length = 500)
     private String address;
 
+    @OneToOne
+    @JoinColumn(name = "user_id", unique = true)
+    private User user;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getName() { return name; }
@@ -37,4 +41,6 @@ public class Donor {
     public void setEmail(String email) { this.email = email; }
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 }

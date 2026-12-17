@@ -3,90 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>FoodShare | Food Donation</title>
+    <title>FoodShare | Sign in</title>
     <style>
-        :root {
-            color-scheme: light;
-            --green: #18794e;
-            --green-dark: #11613e;
-            --ink: #1c2b24;
-            --muted: #64736a;
-            --line: #e2e9e4;
-            --surface: #ffffff;
-            --background: #f4f8f5;
-        }
         * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            background: var(--background);
-            color: var(--ink);
-            font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        }
-        header {
-            padding: 26px max(24px, calc((100% - 1120px) / 2));
-            color: white;
-            background: var(--green);
-        }
-        header h1 { margin: 0; font-size: 25px; }
+        body { margin: 0; color: #20342a; background: #f3f8f4; font: 16px/1.5 system-ui, sans-serif; }
+        header { padding: 24px max(24px, calc((100% - 900px) / 2)); color: white; background: #18794e; }
+        header h1 { margin: 0; }
         header p { margin: 4px 0 0; color: #e2f2e8; }
-        main { width: min(1120px, calc(100% - 32px)); margin: 26px auto 60px; }
-        nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-        nav button, .button {
-            border: 0;
-            border-radius: 8px;
-            padding: 10px 15px;
-            background: #e4eee7;
-            color: var(--green-dark);
-            font: inherit;
-            font-weight: 650;
-            cursor: pointer;
-        }
-        nav button.active, .button.primary { background: var(--green); color: white; }
-        nav button:hover, .button:hover { filter: brightness(.96); }
-        .panel, .card, .stat {
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            background: var(--surface);
-            box-shadow: 0 3px 14px #183d2810;
-        }
-        .panel { padding: 24px; }
-        .panel h2 { margin: 0 0 6px; font-size: 21px; }
-        .hint { margin: 0 0 20px; color: var(--muted); }
-        .tab-content[hidden] { display: none; }
-        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-        label { display: grid; gap: 6px; color: #35463c; font-weight: 600; }
-        input, select {
-            width: 100%;
-            border: 1px solid #ccd8cf;
-            border-radius: 7px;
-            padding: 10px 11px;
-            background: white;
-            color: var(--ink);
-            font: inherit;
-        }
-        input:focus, select:focus { outline: 2px solid #a8d7ba; border-color: var(--green); }
-        .form-actions { margin-top: 16px; }
-        .button { background: #e4eee7; }
-        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 14px; }
-        .card { padding: 18px; }
-        .card h3 { margin: 0 0 5px; }
-        .card p { margin: 5px 0; color: var(--muted); }
-        .card .button { margin-top: 12px; }
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 18px; }
-        .stat { padding: 20px; }
-        .stat strong { display: block; color: var(--green); font-size: 28px; }
-        .stat span { color: var(--muted); }
-        .inline-form { display: flex; max-width: 430px; gap: 10px; align-items: end; }
-        .inline-form label { flex: 1; }
-        .message { margin-top: 15px; color: var(--green-dark); }
-        .message.error { color: #b42318; }
-        .empty { color: var(--muted); padding: 16px 0; }
-        @media (max-width: 620px) {
-            .form-grid { grid-template-columns: 1fr; }
-            .panel { padding: 18px; }
-            header { padding: 22px 18px; }
-            .inline-form { align-items: stretch; flex-direction: column; }
-        }
+        main { width: min(900px, calc(100% - 32px)); margin: 32px auto; }
+        .forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+        section { padding: 24px; border: 1px solid #e0e9e2; border-radius: 12px; background: white; box-shadow: 0 3px 14px #183d2810; }
+        h2 { margin: 0 0 16px; }
+        form { display: grid; gap: 13px; }
+        label { display: grid; gap: 5px; font-weight: 600; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccd8cf; border-radius: 7px; font: inherit; }
+        button { padding: 11px 15px; border: 0; border-radius: 8px; color: white; background: #18794e; font: inherit; font-weight: 650; cursor: pointer; }
+        button:hover { background: #11613e; }
+        .message { min-height: 24px; margin: 14px 0 0; color: #11613e; }
+        .error { color: #b42318; }
+        @media (max-width: 600px) { header { padding: 20px; } section { padding: 18px; } }
     </style>
 </head>
 <body>
@@ -95,234 +30,81 @@
     <p>Rescue good food. Share it with your community.</p>
 </header>
 <main>
-    <nav aria-label="Main sections">
-        <button class="active" data-tab="dashboard">Dashboard</button>
-        <button data-tab="register">Register Donor / NGO</button>
-        <button data-tab="post">Post Donation</button>
-        <button data-tab="available">Available Food</button>
-        <button data-tab="manage">Manage Requests</button>
-    </nav>
-
-    <section class="panel tab-content" id="dashboard">
-        <h2>Impact dashboard</h2>
-        <p class="hint">A live snapshot of food shared through FoodShare.</p>
-        <div class="stats">
-            <div class="stat"><strong id="total-count">—</strong><span>Total donations</span></div>
-            <div class="stat"><strong id="total-quantity">—</strong><span>Food donated (kg)</span></div>
-            <div class="stat"><strong id="collected-count">—</strong><span>Donations collected</span></div>
-            <div class="stat"><strong id="collected-quantity">—</strong><span>Food collected (kg)</span></div>
-        </div>
-        <p id="stats-message" class="message" aria-live="polite"></p>
-    </section>
-
-    <section class="panel tab-content" id="register" hidden>
-        <h2>Register a donor or NGO</h2>
-        <p class="hint">Register organizations before posting or requesting food.</p>
-        <div class="form-grid">
-            <form id="donor-form">
-                <h3>Donor</h3>
-                <label>Name<input name="name" required></label><br>
-                <label>Organization type
-                    <select name="organizationType" required>
-                        <option value="RESTAURANT">Restaurant</option><option value="HOSTEL">Hostel</option>
-                        <option value="HOTEL">Hotel</option><option value="EVENT">Event</option>
-                    </select>
-                </label><br>
-                <label>Phone<input name="phone" required></label><br>
-                <label>Email<input name="email" type="email" required></label><br>
-                <label>Address<input name="address" required></label>
-                <div class="form-actions"><button class="button primary">Register donor</button></div>
+    <div class="forms">
+        <section>
+            <h2>Log in</h2>
+            <form id="login-form">
+                <label>Email<input name="email" type="email" autocomplete="username" required></label>
+                <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+                <button>Log in</button>
             </form>
-            <form id="ngo-form">
-                <h3>NGO</h3>
-                <label>Organization name<input name="name" required></label><br>
-                <label>Contact person<input name="contactPerson" required></label><br>
-                <label>Phone<input name="phone" required></label><br>
-                <label>Email<input name="email" type="email" required></label><br>
-                <label>Address<input name="address" required></label>
-                <div class="form-actions"><button class="button primary">Register NGO</button></div>
+        </section>
+        <section>
+            <h2>Create account</h2>
+            <form id="register-form">
+                <label>Your name<input name="name" autocomplete="name" required></label>
+                <label>Email<input name="email" type="email" autocomplete="email" required></label>
+                <label>Password<input name="password" type="password" autocomplete="new-password" required></label>
+                <label>Role<select name="role" required><option value="DONOR">Donor</option><option value="NGO">NGO</option></select></label>
+                <label>Phone<input name="phone" type="tel" autocomplete="tel" required></label>
+                <label>Address<input name="address" autocomplete="street-address" required></label>
+                <button>Create account</button>
             </form>
-        </div>
-        <p class="message" data-message="register" aria-live="polite"></p>
-    </section>
-
-    <section class="panel tab-content" id="post" hidden>
-        <h2>Post surplus food</h2>
-        <p class="hint">Use the donor ID returned on registration (sample donors are IDs 1 and 2).</p>
-        <form id="donation-form" class="form-grid">
-            <label>Donor ID<input name="donorId" type="number" min="1" required></label>
-            <label>Food name<input name="foodName" required></label>
-            <label>Food type<select name="foodType"><option value="VEG">Vegetarian</option><option value="NON_VEG">Non-vegetarian</option></select></label>
-            <label>Quantity (kg)<input name="quantityKg" type="number" min="0.01" step="0.01" required></label>
-            <label>Pickup location<input name="pickupLocation" required></label>
-            <label>Expiry time<input name="expiryTime" type="datetime-local" required></label>
-            <div class="form-actions"><button class="button primary">Post donation</button></div>
-        </form>
-        <p class="message" data-message="donation" aria-live="polite"></p>
-    </section>
-
-    <section class="panel tab-content" id="available" hidden>
-        <h2>Available food</h2>
-        <p class="hint">Only donations that are available and have not expired are shown.</p>
-        <div id="donations" class="cards"></div>
-        <p id="donations-message" class="message" aria-live="polite"></p>
-    </section>
-
-    <section class="panel tab-content" id="manage" hidden>
-        <h2>Manage a collection request</h2>
-        <p class="hint">Enter the donation ID shown in Available Food. Accept or reject its pending request; collect after accepting.</p>
-        <div class="inline-form">
-            <label>Donation ID<input id="manage-donation-id" type="number" min="1" required></label>
-            <button class="button" data-status="ACCEPTED">Accept</button>
-            <button class="button" data-status="REJECTED">Reject</button>
-            <button class="button primary" data-status="COLLECTED">Mark collected</button>
-        </div>
-        <p id="manage-message" class="message" aria-live="polite"></p>
-    </section>
+        </section>
+    </div>
+    <p id="message" class="message" aria-live="polite"></p>
 </main>
 <script>
-    const api = (path, options = {}) => fetch(path, {
-        ...options,
-        headers: { "Content-Type": "application/json", ...options.headers }
-    }).then(async response => {
-        const body = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`);
-        return body;
-    });
-
-    function showMessage(element, text, isError = false) {
-        element.textContent = text;
-        element.classList.toggle("error", isError);
+    const message = document.querySelector("#message");
+    const dashboardFor = role => role === "DONOR" ? "donor-dashboard.html" : "ngo-dashboard.html";
+    let savedUser;
+    try { savedUser = JSON.parse(localStorage.getItem("foodshareUser") || "null"); }
+    catch { localStorage.removeItem("foodshareUser"); }
+    if (savedUser && (savedUser.role === "DONOR" || savedUser.role === "NGO")) {
+        window.location.replace(dashboardFor(savedUser.role));
     }
 
-    function formData(form) {
+    async function api(path, body) {
+        const response = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify(body)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || `Request failed (${response.status})`);
+        return result;
+    }
+
+    function values(form) {
         return Object.fromEntries(new FormData(form).entries());
     }
 
-    document.querySelectorAll("nav button").forEach(button => button.addEventListener("click", () => {
-        document.querySelectorAll("nav button").forEach(item => item.classList.toggle("active", item === button));
-        document.querySelectorAll(".tab-content").forEach(section => {
-            section.hidden = section.id !== button.dataset.tab;
-        });
-        if (button.dataset.tab === "dashboard") loadStatistics();
-        if (button.dataset.tab === "available") loadDonations();
-    }));
-
-    document.querySelector("#donor-form").addEventListener("submit", async event => {
+    document.querySelector("#register-form").addEventListener("submit", async event => {
         event.preventDefault();
-        const message = document.querySelector('[data-message="register"]');
         try {
-            const donor = await api("/api/donors", { method: "POST", body: JSON.stringify(formData(event.target)) });
-            event.target.reset();
-            showMessage(message, `Donor registered. ID: ${donor.id}`);
-        } catch (error) { showMessage(message, error.message, true); }
-    });
-
-    document.querySelector("#ngo-form").addEventListener("submit", async event => {
-        event.preventDefault();
-        const message = document.querySelector('[data-message="register"]');
-        try {
-            const ngo = await api("/api/ngos", { method: "POST", body: JSON.stringify(formData(event.target)) });
-            event.target.reset();
-            showMessage(message, `NGO registered. ID: ${ngo.id}`);
-        } catch (error) { showMessage(message, error.message, true); }
-    });
-
-    document.querySelector("#donation-form").addEventListener("submit", async event => {
-        event.preventDefault();
-        const values = formData(event.target);
-        values.donorId = Number(values.donorId);
-        values.quantityKg = Number(values.quantityKg);
-        values.expiryTime = `${values.expiryTime}:00`;
-        const message = document.querySelector('[data-message="donation"]');
-        try {
-            const donation = await api("/api/donations", { method: "POST", body: JSON.stringify(values) });
-            event.target.reset();
-            document.querySelector("#manage-donation-id").value = donation.id;
-            showMessage(message, `Donation posted. ID: ${donation.id}`);
-        } catch (error) { showMessage(message, error.message, true); }
-    });
-
-    async function requestPickup(donationId, button) {
-        const ngoId = Number(button.parentElement.querySelector("input").value);
-        if (!ngoId) {
-            showMessage(document.querySelector("#donations-message"), "Enter a valid NGO ID to request pickup.", true);
-            return;
-        }
-        try {
-            const request = await api(`/api/donations/${donationId}/request`, {
-                method: "POST", body: JSON.stringify({ ngoId })
-            });
-            document.querySelector("#manage-donation-id").value = donationId;
-            showMessage(document.querySelector("#donations-message"), `Request #${request.id} sent. Donation ID ${donationId} is ready to manage.`);
-            await loadDonations();
-            await loadStatistics();
-        } catch (error) { showMessage(document.querySelector("#donations-message"), error.message, true); }
-    }
-
-    async function loadDonations() {
-        const list = document.querySelector("#donations");
-        try {
-            const donations = await api("/api/donations/available");
-            list.replaceChildren();
-            if (!donations.length) {
-                list.innerHTML = '<p class="empty">No available donations right now.</p>';
-                return;
-            }
-            donations.forEach(donation => {
-                const card = document.createElement("article");
-                card.className = "card";
-                card.innerHTML = `<h3>${escapeHtml(donation.foodName)}</h3>
-                    <p>${donation.quantityKg} kg · ${donation.foodType.replace("_", " ")}</p>
-                    <p>Donor: ${escapeHtml(donation.donorName)} · ID ${donation.id}</p>
-                    <p>Pickup: ${escapeHtml(donation.pickupLocation)}</p>
-                    <p>Expires: ${new Date(donation.expiryTime).toLocaleString()}</p>
-                    <label>NGO ID<input type="number" min="1" placeholder="e.g. 1"></label>
-                    <button class="button primary">Request pickup</button>`;
-                card.querySelector("button").addEventListener("click", event => requestPickup(donation.id, event.currentTarget));
-                list.append(card);
-            });
+            const user = await api("/api/auth/register", values(event.currentTarget));
+            event.currentTarget.reset();
+            message.textContent = `Account created for ${user.name}. Log in to continue.`;
+            message.classList.remove("error");
+            document.querySelector('#login-form [name="email"]').value = user.email;
         } catch (error) {
-            showMessage(document.querySelector("#donations-message"), error.message, true);
+            message.textContent = error.message;
+            message.classList.add("error");
         }
-    }
+    });
 
-    async function loadStatistics() {
-        const message = document.querySelector("#stats-message");
+    document.querySelector("#login-form").addEventListener("submit", async event => {
+        event.preventDefault();
         try {
-            const stats = await api("/api/donations/statistics");
-            document.querySelector("#total-count").textContent = stats.totalDonationsCount;
-            document.querySelector("#total-quantity").textContent = Number(stats.totalQuantityKg).toFixed(1);
-            document.querySelector("#collected-count").textContent = stats.collectedDonationsCount;
-            document.querySelector("#collected-quantity").textContent = Number(stats.collectedQuantityKg).toFixed(1);
-            showMessage(message, "");
-        } catch (error) { showMessage(message, error.message, true); }
-    }
-
-    document.querySelectorAll("[data-status]").forEach(button => button.addEventListener("click", async () => {
-        const donationId = Number(document.querySelector("#manage-donation-id").value);
-        const message = document.querySelector("#manage-message");
-        if (!donationId) {
-            showMessage(message, "Enter a valid donation ID.", true);
-            return;
+            const user = await api("/api/auth/login", values(event.currentTarget));
+            localStorage.setItem("foodshareUser", JSON.stringify(user));
+            window.location.replace(dashboardFor(user.role));
+        } catch (error) {
+            message.textContent = error.message;
+            message.classList.add("error");
         }
-        try {
-            const donation = await api(`/api/donations/${donationId}/status`, {
-                method: "PUT", body: JSON.stringify({ status: button.dataset.status })
-            });
-            showMessage(message, `Donation ${donation.id} status: ${donation.status}`);
-            await loadStatistics();
-            await loadDonations();
-        } catch (error) { showMessage(message, error.message, true); }
-    }));
-
-    function escapeHtml(value) {
-        const element = document.createElement("span");
-        element.textContent = value;
-        return element.innerHTML;
-    }
-
-    loadStatistics();
+    });
 </script>
 </body>
 </html>

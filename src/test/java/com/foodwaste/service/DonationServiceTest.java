@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -44,6 +45,8 @@ class DonationServiceTest {
         when(donationRepository.findById(1L)).thenReturn(Optional.of(donation));
         when(collectionRequestRepository.findFirstByDonation_IdAndRequestStatusOrderByRequestedAtDesc(
                 1L, RequestStatus.PENDING)).thenReturn(Optional.of(request));
+        when(collectionRequestRepository.findFirstByDonation_IdAndRequestStatusOrderByRequestedAtDesc(
+                1L, RequestStatus.ACCEPTED)).thenReturn(Optional.of(request));
         when(donationRepository.save(donation)).thenReturn(donation, donation);
 
         donationService.updateStatus(1L, "ACCEPTED");
@@ -56,6 +59,7 @@ class DonationServiceTest {
         donationService.updateStatus(1L, "COLLECTED");
 
         assertEquals(DonationStatus.COLLECTED, donation.getStatus());
+        assertEquals(RequestStatus.COLLECTED, request.getRequestStatus());
     }
 
     @Test
@@ -72,6 +76,15 @@ class DonationServiceTest {
         assertEquals(DonationStatus.AVAILABLE, donation.getStatus());
         assertEquals(RequestStatus.REJECTED, request.getRequestStatus());
         verify(collectionRequestRepository).save(request);
+    }
+
+    @Test
+    void donorCannotUpdateAnotherDonorsDonation() {
+        Donation donation = donation(DonationStatus.REQUESTED);
+        when(donationRepository.findById(1L)).thenReturn(Optional.of(donation));
+
+        assertThrows(com.foodwaste.exception.ForbiddenException.class,
+                () -> donationService.updateStatus(1L, "ACCEPTED", 2L));
     }
 
     private Donation donation(DonationStatus status) {

@@ -8,7 +8,6 @@ import jakarta.validation.constraints.Positive;
 import java.time.LocalDateTime;
 
 public record DonationRequest(
-        @NotNull @Positive Long donorId,
         @NotBlank String foodName,
         @NotNull FoodType foodType,
         @NotNull @Positive Double quantityKg,

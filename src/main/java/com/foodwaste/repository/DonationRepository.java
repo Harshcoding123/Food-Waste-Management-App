@@ -13,9 +13,18 @@ public interface DonationRepository extends JpaRepository<Donation, Long> {
             DonationStatus status, LocalDateTime currentTime);
 
     long countByStatus(DonationStatus status);
+    List<Donation> findByDonor_IdOrderByCreatedAtDesc(Long donorId);
+    long countByDonor_Id(Long donorId);
+    long countByDonor_IdAndStatus(Long donorId, DonationStatus status);
 
     @Query("SELECT COALESCE(SUM(d.quantityKg), 0.0) FROM Donation d")
     Double sumAllQuantities();
+
+    @Query("SELECT COALESCE(SUM(d.quantityKg), 0.0) FROM Donation d WHERE d.donor.id = :donorId")
+    Double sumQuantitiesByDonor(Long donorId);
+
+    @Query("SELECT COALESCE(SUM(d.quantityKg), 0.0) FROM Donation d WHERE d.donor.id = :donorId AND d.status = :status")
+    Double sumQuantitiesByDonorAndStatus(Long donorId, DonationStatus status);
 
     @Query("SELECT COALESCE(SUM(d.quantityKg), 0.0) FROM Donation d WHERE d.status = :status")
     Double sumQuantitiesByStatus(DonationStatus status);
