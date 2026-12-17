@@ -82,12 +82,14 @@
 
     document.querySelector("#register-form").addEventListener("submit", async event => {
         event.preventDefault();
+        const form = event.currentTarget;
         try {
-            const user = await api("/api/auth/register", values(event.currentTarget));
-            event.currentTarget.reset();
-            message.textContent = `Account created for ${user.name}. Log in to continue.`;
+            const user = await api("/api/auth/register", values(form));
+            form.reset();
+            message.textContent = `Account created successfully for ${user.name}. Log in to continue.`;
             message.classList.remove("error");
             document.querySelector('#login-form [name="email"]').value = user.email;
+            window.alert(`Account created successfully for ${user.name}. You can now log in.`);
         } catch (error) {
             message.textContent = error.message;
             message.classList.add("error");
